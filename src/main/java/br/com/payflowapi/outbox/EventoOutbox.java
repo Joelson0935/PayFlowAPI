@@ -35,4 +35,8 @@ public class EventoOutbox {
 		this.criadoEm = Instant.now();
 	}
 
+	public void marcarComoPublicado() {
+		this.publicadoEm = Instant.now();
+	}
+
 }
