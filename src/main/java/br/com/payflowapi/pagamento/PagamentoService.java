@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class PagamentoService {
 
-	private static final String TOPICO_PAGAMENTO_REALIZADO = "pagamento-realizado";
+	static final String TOPICO_PAGAMENTO_REALIZADO = "pagamento-realizado";
 
 	private final PagamentoRepository pagamentoRepository;
 
