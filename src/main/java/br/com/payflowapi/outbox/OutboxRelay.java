@@ -26,6 +26,7 @@ public class OutboxRelay {
 				return;
 			}
 			evento.marcarComoPublicado();
+			eventoOutboxRepository.save(evento);
 		}
 	}
 
