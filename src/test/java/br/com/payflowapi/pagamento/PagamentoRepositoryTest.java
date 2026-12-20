@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.payflowapi.ConfiguracaoTestcontainers;
-import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -24,36 +23,35 @@ class PagamentoRepositoryTest {
 	@Autowired
 	private PagamentoRepository pagamentoRepository;
 
-	@Autowired
-	private EntityManager entityManager;
-
 	@Test
 	void deveSalvarERecuperarPagamento() {
-		Pagamento salvo = pagamentoRepository.saveAndFlush(new Pagamento(CONTA_ID, new BigDecimal("10.50")));
-		entityManager.clear();
+		Pagamento pagamento = novoPagamento("10.50");
 
-		Pagamento recuperado = pagamentoRepository.findById(salvo.getId()).orElseThrow();
+		assertThat(pagamentoRepository.inserirSeChaveForNova(pagamento)).isOne();
 
+		Pagamento recuperado = pagamentoRepository.findById(pagamento.getId()).orElseThrow();
 		assertThat(recuperado.getContaId()).isEqualTo(CONTA_ID);
 		assertThat(recuperado.getValor()).isEqualByComparingTo("10.50");
-		assertThat(recuperado.getCriadoEm()).isNotNull();
+		assertThat(recuperado.getCriadoEm()).isEqualTo(pagamento.getCriadoEm());
 	}
 
 	@ParameterizedTest
 	@ValueSource(strings = { "0.00", "-10.50" })
 	void deveRecusarValorQueNaoSejaPositivo(String valor) {
-		Pagamento pagamento = new Pagamento(CONTA_ID, new BigDecimal(valor));
+		Pagamento pagamento = novoPagamento(valor);
 
-		assertThatThrownBy(() -> pagamentoRepository.saveAndFlush(pagamento))
+		assertThatThrownBy(() -> pagamentoRepository.inserirSeChaveForNova(pagamento))
 				.isInstanceOf(DataIntegrityViolationException.class);
 	}
 
 	@Test
 	void deveRecusarFracaoDeCentavo() {
-		BigDecimal valorComFracaoDeCentavo = new BigDecimal("10.999");
-
-		assertThatThrownBy(() -> new Pagamento(CONTA_ID, valorComFracaoDeCentavo))
+		assertThatThrownBy(() -> novoPagamento("10.999"))
 				.isInstanceOf(ArithmeticException.class);
+	}
+
+	private Pagamento novoPagamento(String valor) {
+		return new Pagamento(UUID.randomUUID(), CONTA_ID, new BigDecimal(valor));
 	}
 
 }

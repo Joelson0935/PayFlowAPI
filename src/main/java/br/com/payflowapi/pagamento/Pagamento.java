@@ -2,12 +2,11 @@ package br.com.payflowapi.pagamento;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -19,8 +18,9 @@ import lombok.NoArgsConstructor;
 public class Pagamento {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
 	private UUID id;
+
+	private UUID chaveIdempotencia;
 
 	private UUID contaId;
 
@@ -29,10 +29,16 @@ public class Pagamento {
 
 	private Instant criadoEm;
 
-	public Pagamento(UUID contaId, BigDecimal valor) {
+	public Pagamento(UUID chaveIdempotencia, UUID contaId, BigDecimal valor) {
+		this.id = UUID.randomUUID();
+		this.chaveIdempotencia = chaveIdempotencia;
 		this.contaId = contaId;
 		this.valor = valor.setScale(2, RoundingMode.UNNECESSARY);
-		this.criadoEm = Instant.now();
+		this.criadoEm = Instant.now().truncatedTo(ChronoUnit.MICROS);
+	}
+
+	public boolean temOsMesmosDadosDe(Pagamento outro) {
+		return contaId.equals(outro.contaId) && valor.compareTo(outro.valor) == 0;
 	}
 
 }
