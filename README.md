@@ -10,7 +10,7 @@ Ela registra um pagamento e avisa o resto do sistema que ele aconteceu, com trê
 - **Nenhum evento perdido**, mesmo com o Kafka fora do ar.
 - **Eventos em ordem** para cada conta.
 
-Faz parte do **PayFlow**, um projeto com dois microsserviços. O segundo, que credita o cashback a partir destes eventos, está em desenvolvimento.
+Faz parte do **PayFlow**, um projeto com dois microsserviços que conversam só por eventos. O segundo, a [CashBackAPI](https://github.com/Joelson0935/CashBackAPI), consome estes eventos e credita 2% de cashback na carteira da conta.
 
 ## Arquitetura
 
@@ -20,7 +20,7 @@ flowchart LR
     api -->|uma única transação| banco[(PostgreSQL<br/>pagamento + evento_outbox)]
     relay[OutboxRelay<br/>a cada 1 segundo] -->|busca pendentes| banco
     relay -->|publica| kafka[[Kafka<br/>pagamento-realizado]]
-    kafka -.-> cashback[Cashback<br/>em desenvolvimento]
+    kafka --> cashback[CashBackAPI<br/>credita o cashback]
 ```
 
 ## Como rodar
