@@ -25,7 +25,27 @@ flowchart LR
 
 ## Como rodar
 
-Você precisa de **Java 21** e **Docker**.
+Você só precisa do **Docker**. Este comando sobe o sistema inteiro, com as duas APIs, os bancos, o Kafka e o Kafka UI, usando as imagens publicadas no GitHub Container Registry:
+
+```bash
+docker compose --profile completo up -d
+```
+
+| O que abrir | Endereço |
+|---|---|
+| Swagger da PayFlowAPI | http://localhost:8080/swagger-ui.html |
+| Swagger da CashBackAPI | http://localhost:8081/swagger-ui.html |
+| Kafka UI | http://localhost:8090 |
+
+Para parar tudo:
+
+```bash
+docker compose --profile completo down
+```
+
+### Para desenvolver
+
+Sem o perfil, o compose sobe só o PostgreSQL, o Kafka e o Kafka UI, e a API roda pela IDE ou pelo Maven. Aqui você precisa também do **Java 21**.
 
 ```bash
 docker compose up -d
@@ -33,11 +53,6 @@ docker compose up -d
 ```
 
 No Windows, use `.\mvnw.cmd spring-boot:run`.
-
-| O que abrir | Endereço |
-|---|---|
-| Swagger | http://localhost:8080/swagger-ui.html |
-| Kafka UI | http://localhost:8090 |
 
 ## Como usar
 
@@ -137,4 +152,4 @@ Os testes usam PostgreSQL e Kafka reais, com Testcontainers. Basta o Docker esta
 
 ## Tecnologias
 
-Java 21 · Spring Boot 4 · Spring Data JPA · Spring Kafka · PostgreSQL 17 · Flyway · Apache Kafka 4 · Docker Compose · Testcontainers · JUnit 6 · GitHub Actions
+Java 21 · Spring Boot 4 · Spring Data JPA · Spring Kafka · PostgreSQL 17 · Flyway · Apache Kafka 4 · Docker · Docker Compose · Testcontainers · JUnit 6 · GitHub Actions · GitHub Container Registry
