@@ -59,6 +59,7 @@ services:
   cashback-postgres:
     image: postgres:17-alpine
     profiles: [completo]
+    ports: ["5434:5432"]
     environment:
       POSTGRES_DB: cashback
       POSTGRES_USER: cashback
